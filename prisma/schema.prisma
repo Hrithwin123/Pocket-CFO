@@ -1,0 +1,59 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Transaction {
+  id          String   @id @default(uuid())
+  fromNumber  String   // Identifies the merchant (e.g., whatsapp:+91XXXXXXXXXX)
+  amount      Float    // Value of the transaction
+  type        String   // "INCOME" (sales) or "EXPENSE" (purchases)
+  description String   // Item description (e.g. "pani puri", "potato")
+  quantity    Int      @default(1)
+  rawMessage  String?  // Original user text message
+  createdAt   DateTime @default(now())
+}
+
+model Merchant {
+  fromNumber        String   @id
+  preferredLanguage String   @default("English")
+  name              String?  // Shopkeeper's name
+  shopName          String?  // Name of the shop
+  businessType      String?  // Type of business (e.g. street food, grocery)
+  currency          String   @default("Rs")
+  createdAt         DateTime @default(now())
+}
+
+model MessageLog {
+  id          String   @id @default(uuid())
+  fromNumber  String   // Identifies the merchant (e.g., whatsapp:+91XXXXXXXXXX)
+  role        String   // "user" or "assistant"
+  content     String   // Message body
+  createdAt   DateTime @default(now())
+}
+
+model AuditLog {
+  id            String   @id @default(uuid())
+  transactionId String   // ID of the original transaction
+  fromNumber    String   // Merchant who performed the action
+  action        String   // "UPDATE" or "DELETE"
+  oldAmount     Float
+  oldType       String
+  oldDescription String
+  oldQuantity   Int
+  createdAt     DateTime @default(now())
+}
+
+model MerchantDetail {
+  id          String   @id @default(uuid())
+  fromNumber  String   // Identifies the merchant (e.g., whatsapp:+91XXXXXXXXXX)
+  key         String   // Metadata key name (e.g., "wifeName", "dogName")
+  value       String   // Value of metadata
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([fromNumber, key]) // One value per key per merchant
+}
